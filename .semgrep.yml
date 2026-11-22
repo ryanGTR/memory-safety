@@ -26,3 +26,23 @@ rules:
       - pattern-not: |
           free($P);
           $P = NULL;
+
+  # ── 規則 3：strcpy 以外的無上限 copy 家族 ── 由 /cve-to-lint 從 CVE-2026-99385 產生（過關卡：bad 命中 2、good 0）
+  - id: cve-99385-unbounded-copy-family
+    languages: [c]
+    severity: WARNING
+    message: >-
+      家族 A（CWE-787 OOB write）：strcat/sprintf/gets/stpcpy/vsprintf 把來源整串寫入，
+      不受目的緩衝大小限制，來源變長就 overflow。改用有上限的版本
+      （snprintf、strncat、fgets、memcpy+sizeof），或先檢查 strlen(src) <= cap。
+      源自 CVE-2026-99385（smb SMB2_tcon：固定 672B 緩衝 vs 無上限 tree 名）。
+    metadata:
+      cve: CVE-2026-99385
+      family: A-oob-write
+      cwe: CWE-787
+    pattern-either:
+      - pattern: strcat(...)
+      - pattern: sprintf(...)
+      - pattern: gets(...)
+      - pattern: stpcpy(...)
+      - pattern: vsprintf(...)
